@@ -223,3 +223,12 @@ __marimo__/
 
 # Datasets 
 data/
+
+# Project: cloned external repos and large data files
+external/
+*.h5
+*.h5ad
+*.npz
+*.fa
+*.fa.gz
+*.fai
