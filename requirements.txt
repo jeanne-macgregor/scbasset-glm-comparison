@@ -1,0 +1,7 @@
+# Single-cell data processing
+anndata
+pandas
+scipy
+
+# Visualization
+matplotlib
