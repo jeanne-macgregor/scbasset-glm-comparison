@@ -232,3 +232,5 @@ external/
 *.fa
 *.fa.gz
 *.fai
+*.pt
+*.npy
