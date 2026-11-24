@@ -1,0 +1,15 @@
+{
+  "input_folder": "data/processed/scbasset_chrom",
+  "run_dir": "results/scbasset_chrom_seed42",
+  "ad_file": "data/raw/buenrostro/buen_ad_sc.h5ad",
+  "split_file": "data/processed/splits_chrom.h5",
+  "bottleneck": 32,
+  "batch": 128,
+  "eval_test": false,
+  "val": {
+    "per_cell_auroc": 0.765479371189313,
+    "per_cell_auprc": 0.2340389572972706,
+    "per_peak_auroc": 0.7396985258889427,
+    "per_peak_auprc": 0.18509443452862673
+  }
+}
