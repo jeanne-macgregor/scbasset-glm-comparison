@@ -171,7 +171,9 @@ for epoch in range(args.epochs):
 pd.DataFrame(history).to_csv(f"{args.out_dir}/history.csv", index=False)
 model.load_state_dict(torch.load(f"{args.out_dir}/model.pt"))
 np.save(f"{args.out_dir}/cell_embeddings.npy", model.final.weight.detach().cpu().numpy())
-
+# Validation predictions (peaks x cells, same row order as val_ids) for error analysis
+np.save(f"{args.out_dir}/val_pred.npy", predict(va).cpu().numpy().astype(np.float16))
+np.save(f"{args.out_dir}/val_ids.npy", va)
 
 def evaluate(ids):
     # Exact per-cell and per-peak metrics, skipping rows/columns with one class only
