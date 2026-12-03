@@ -105,18 +105,23 @@ loss_fn = nn.BCEWithLogitsLoss()
 print("trainable params:", sum(q.numel() for q in model.parameters()))
 
 
-def hist_auc(pos, neg):
-    # AUC from 200-bin score histograms (same idea as Keras AUC metric)
-    below = torch.cumsum(neg, 0) - neg
-    return ((pos * (below + 0.5 * neg)).sum() / (pos.sum() * neg.sum())).item()
-
-
 def update_hist(prob, y, pos, neg):
-    b = (prob * 199).long().clamp(0, 199).flatten()
+    # Per-cell 200-bin score histograms, like Keras AUC(multi_label=True)
+    n = prob.shape[1]
+    b = (prob * 199).long().clamp(0, 199)
+    idx = (torch.arange(n, device=prob.device) * 200 + b).flatten()
     y = y.flatten().bool()
-    pos += torch.bincount(b[y], minlength=200).double()
-    neg += torch.bincount(b[~y], minlength=200).double()
+    pos += torch.bincount(idx[y], minlength=n * 200).view(n, 200).double()
+    neg += torch.bincount(idx[~y], minlength=n * 200).view(n, 200).double()
 
+
+def hist_auc(pos, neg):
+    # Mean of per-cell AUCs, skipping cells with only one class
+    below = torch.cumsum(neg, 1) - neg
+    num = (pos * (below + 0.5 * neg)).sum(1)
+    den = pos.sum(1) * neg.sum(1)
+    ok = den > 0
+    return (num[ok] / den[ok]).mean().item()
 
 @torch.no_grad()
 def predict(ids, bs=1024):
@@ -130,7 +135,8 @@ tr_t = torch.from_numpy(tr).to(dev)
 for epoch in range(args.epochs):
     t0 = time.time()
     model.train()
-    pos, neg = torch.zeros(200, device=dev, dtype=torch.float64), torch.zeros(200, device=dev, dtype=torch.float64)
+    pos = torch.zeros(n_cells, 200, device=dev, dtype=torch.float64)
+    neg = torch.zeros(n_cells, 200, device=dev, dtype=torch.float64)
     perm = tr_t[torch.randperm(len(tr_t), device=dev)]
     total = 0.0
     for i in range(0, len(perm), args.batch):
