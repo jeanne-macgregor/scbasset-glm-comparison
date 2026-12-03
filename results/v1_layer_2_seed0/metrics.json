@@ -14,11 +14,11 @@
   "lr": 0.01,
   "bottleneck": 32,
   "eval_test": false,
-  "best_epoch": 6,
+  "best_epoch": 1,
   "val": {
-    "per_cell_auroc": 0.7151893816080653,
-    "per_cell_auprc": 0.20580276786812424,
-    "per_peak_auroc": 0.7196731735312791,
-    "per_peak_auprc": 0.17220983151196884
+    "per_cell_auroc": 0.7150221899239944,
+    "per_cell_auprc": 0.20146977885327724,
+    "per_peak_auroc": 0.717560091213445,
+    "per_peak_auprc": 0.17057865233332606
   }
 }
