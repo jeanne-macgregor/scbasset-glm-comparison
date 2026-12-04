@@ -39,13 +39,13 @@ def make_parser():
                        help='whether to output cpu memory usage.')
     parser.add_argument('--test', action='store_true',
                        help='test mode. If true, checkpoint every epoch.')
-    
+    parser.add_argument("--seed", type=int, default=42,
+                        help='Random seed for model initialization and training reproducibility, default is 42')
     
     return parser
 
 def main():
-    tf.keras.utils.set_random_seed(42) # random seed for reproducibility
-
+    
     parser = make_parser()
     args = parser.parse_args()
     
@@ -58,6 +58,9 @@ def main():
     trained_model = args.trained_model
     print_mem = args.print_mem
     test = args.test
+    seed=args.seed
+
+    tf.keras.utils.set_random_seed(seed) # random seed for reproducibility
 
     train_data = '%s/train_seqs.h5'%preprocess_folder
     val_data = '%s/val_seqs.h5'%preprocess_folder
