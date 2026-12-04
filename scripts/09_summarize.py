@@ -23,5 +23,7 @@ for d in sorted(glob.glob("results/*")):
 df = pd.DataFrame(rows)
 df.to_csv("results/summary_runs.csv", index=False)
 cols = ["per_cell_auroc", "per_peak_auroc", "ari"]
-table = df.groupby(["control", "feature", "pool"])[cols].agg(["mean", "std"]).round(4)
+# Group by run name without the seed suffix, so settings like --adapter stay separate
+df["config"] = df["run"].str.replace(r"_seed\d+$", "", regex=True)
+table = df.groupby(["control", "config"])[cols].agg(["mean", "std"]).round(4)
 print(table.to_string())

@@ -27,6 +27,7 @@ p.add_argument("--epochs", type=int, default=1000)
 p.add_argument("--batch", type=int, default=128)
 p.add_argument("--lr", type=float, default=0.01)
 p.add_argument("--bottleneck", type=int, default=32)
+p.add_argument("--adapter", type=int, default=0)  # adapter hidden size, 0 = off
 p.add_argument("--eval_test", action="store_true")  # only for the final run
 args = p.parse_args()
 os.makedirs(args.out_dir, exist_ok=True)
@@ -79,10 +80,18 @@ Yg = torch.from_numpy(Y).to(dev)
 
 
 class Head(nn.Module):
-    # Same layer order as scBasset after its conv tower
-    def __init__(self, P, D, n_cells, bottleneck):
+    # Same layer order as scBasset after its conv tower, plus an optional adapter
+    def __init__(self, P, D, n_cells, bottleneck, adapter=0):
         super().__init__()
         self.act = nn.GELU()
+        self.adapter = None
+        if adapter > 0:
+            # Residual bottleneck adapter applied to each position; zero-init so it starts as identity
+            self.adapter = nn.Sequential(
+                nn.LayerNorm(D), nn.Linear(D, adapter), nn.GELU(),
+                nn.Dropout(0.1), nn.Linear(adapter, D))
+            nn.init.zeros_(self.adapter[-1].weight)
+            nn.init.zeros_(self.adapter[-1].bias)
         self.proj = nn.Linear(D, 256, bias=False)
         self.bn1 = nn.BatchNorm1d(256, momentum=0.1)  # Keras momentum 0.9
         self.dense = nn.Linear(P * 256, bottleneck, bias=False)
@@ -93,13 +102,15 @@ class Head(nn.Module):
             nn.init.kaiming_normal_(m.weight)  # he_normal, as in scBasset
 
     def forward(self, x):
+        if self.adapter is not None:
+            x = x + self.adapter(x)
         B, P, _ = x.shape
         h = self.bn1(self.proj(self.act(x)).reshape(B * P, -1)).reshape(B, -1)
         h = self.drop(self.bn2(self.dense(self.act(h))))
         return self.final(self.act(h))
 
 
-model = Head(P, D, n_cells, args.bottleneck).to(dev)
+model = Head(P, D, n_cells, args.bottleneck, args.adapter).to(dev)
 opt = torch.optim.Adam(model.parameters(), lr=args.lr, betas=(0.95, 0.9995))
 loss_fn = nn.BCEWithLogitsLoss()
 print("trainable params:", sum(q.numel() for q in model.parameters()))
