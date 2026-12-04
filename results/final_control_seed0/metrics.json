@@ -1,0 +1,31 @@
+{
+  "emb": "data/processed/ntv3_100M_pre_1536.h5",
+  "feature": "final_mean",
+  "pool": "mean",
+  "ad_file": "data/raw/buenrostro/buen_ad_sc.h5ad",
+  "split_file": "data/processed/splits_chrom.h5",
+  "out_dir": "results/final_control_seed0",
+  "seed": 0,
+  "control": "random",
+  "monitor": "val",
+  "patience": 20,
+  "epochs": 1000,
+  "batch": 128,
+  "lr": 0.01,
+  "bottleneck": 32,
+  "adapter": 0,
+  "eval_test": true,
+  "best_epoch": 13,
+  "val": {
+    "per_cell_auroc": 0.5182983007956269,
+    "per_cell_auprc": 0.07714945235573131,
+    "per_peak_auroc": 0.7142815273159026,
+    "per_peak_auprc": 0.16745299169572142
+  },
+  "test": {
+    "per_cell_auroc": 0.5036387625148164,
+    "per_cell_auprc": 0.05836879109220446,
+    "per_peak_auroc": 0.7092358197945534,
+    "per_peak_auprc": 0.1378205040876153
+  }
+}
