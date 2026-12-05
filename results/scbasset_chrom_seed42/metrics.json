@@ -5,11 +5,17 @@
   "split_file": "data/processed/splits_chrom.h5",
   "bottleneck": 32,
   "batch": 128,
-  "eval_test": false,
+  "eval_test": true,
   "val": {
-    "per_cell_auroc": 0.765479371189313,
-    "per_cell_auprc": 0.2340389572972706,
-    "per_peak_auroc": 0.7396985258889427,
-    "per_peak_auprc": 0.18509443452862673
+    "per_cell_auroc": 0.7654793629141932,
+    "per_cell_auprc": 0.23403905723827037,
+    "per_peak_auroc": 0.7396985464767468,
+    "per_peak_auprc": 0.18509439844824926
+  },
+  "test": {
+    "per_cell_auroc": 0.7634012746909882,
+    "per_cell_auprc": 0.20491343593208042,
+    "per_peak_auroc": 0.7400831958144263,
+    "per_peak_auprc": 0.1571142011217096
   }
 }

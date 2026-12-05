@@ -101,6 +101,10 @@ def evaluate(split):
     assert prob.shape == y.shape
     print("Prediction matrix:", prob.shape)
 
+    # Save predictions and original peak indices for downstream analyses
+    np.save(run_dir / f"{split}_pred.npy", prob.astype(np.float32))
+    np.save(run_dir / f"{split}_ids.npy", raw_ids)
+
     # Exclude single-class cells and peaks
     cells = [
         j for j in range(n_cells)

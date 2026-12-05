@@ -1,0 +1,21 @@
+{
+  "input_folder": "data/processed/scbasset_chrom",
+  "run_dir": "results/scbasset_chrom_seed1",
+  "ad_file": "data/raw/buenrostro/buen_ad_sc.h5ad",
+  "split_file": "data/processed/splits_chrom.h5",
+  "bottleneck": 32,
+  "batch": 128,
+  "eval_test": true,
+  "val": {
+    "per_cell_auroc": 0.7668761809769352,
+    "per_cell_auprc": 0.23849954478131066,
+    "per_peak_auroc": 0.7408230823380146,
+    "per_peak_auprc": 0.18642368597667489
+  },
+  "test": {
+    "per_cell_auroc": 0.7645754265710635,
+    "per_cell_auprc": 0.207328585196773,
+    "per_peak_auroc": 0.7413669018199655,
+    "per_peak_auprc": 0.15781195740726423
+  }
+}
