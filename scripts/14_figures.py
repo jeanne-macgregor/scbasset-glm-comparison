@@ -83,8 +83,9 @@ palette["UNK"] = (0.85, 0.85, 0.85)
 panels = [("Random control", "results/final_control_seed0"),
           ("NTv3 pre-trained", "results/final_pre_seed0"),
           ("NTv3 post-trained*", "results/final_post_seed0")]
-scb_dirs = sorted(glob.glob("results/scbasset_chrom_seed*"))
-if scb_dirs and os.path.exists(f"{scb_dirs[0]}/cell_embeddings.npy"):
+scb_dirs = [d for d in sorted(glob.glob("results/scbasset_chrom_seed*"))
+            if os.path.exists(f"{d}/cell_embeddings.npy")]
+if scb_dirs:
     panels.append(("scBasset", scb_dirs[0]))
 
 fig, axes = plt.subplots(1, len(panels), figsize=(3.6 * len(panels), 3.8))
@@ -98,7 +99,7 @@ for ax, (title, d) in zip(np.atleast_1d(axes), panels):
     ax.scatter(u[order, 0], u[order, 1], s=3, linewidths=0,
                c=[palette[l] for l in labels[order]])
     ari = json.load(open(f"{d}/ari.json"))["ari"] if os.path.exists(f"{d}/ari.json") else np.nan
-    ax.set_title(f"{title}\nARI = {ari:.2f} (seed 0)", fontsize=10)
+    ax.set_title(f"{title}\nARI = {ari:.2f} (seed {d.rsplit('seed', 1)[-1]})", fontsize=10)
     ax.set_xticks([]); ax.set_yticks([])
     ax.spines[["left", "bottom"]].set_visible(False)
 handles = [plt.Line2D([], [], marker="o", ls="", color=palette[t], label=t) for t in types + ["UNK"]]
