@@ -36,8 +36,12 @@ def save(path, train, test, val):
         f.create_dataset("val_ids", data=val)
     print(f"{path}: train {len(train)}, val {len(val)}, test {len(test)}")
 
-
 if __name__ == "__main__":
-    ad = anndata.read_h5ad(AD_FILE)
-    save("data/processed/splits_random.h5", *random_split(ad.shape[1]))
-    save("data/processed/splits_chrom.h5", *chrom_split(ad.var["chr"].astype(str)))
+    import argparse
+    p = argparse.ArgumentParser()
+    p.add_argument("--ad_file", default=AD_FILE)
+    p.add_argument("--prefix", default="data/processed/splits")  # writes <prefix>_random.h5, <prefix>_chrom.h5
+    args = p.parse_args()
+    ad = anndata.read_h5ad(args.ad_file)
+    save(f"{args.prefix}_random.h5", *random_split(ad.shape[1]))
+    save(f"{args.prefix}_chrom.h5", *chrom_split(ad.var["chr"].astype(str)))

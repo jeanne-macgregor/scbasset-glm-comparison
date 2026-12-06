@@ -1,0 +1,31 @@
+{
+  "emb": "data/processed/pbmc_ntv3_pre.h5",
+  "feature": "final_bins",
+  "pool": "bins7",
+  "ad_file": "data/raw/pbmc/pbmc_ad.h5ad",
+  "split_file": "data/processed/pbmc_splits_chrom.h5",
+  "out_dir": "results/pbmc_pre_seed1",
+  "seed": 1,
+  "control": "none",
+  "monitor": "val",
+  "patience": 20,
+  "epochs": 1000,
+  "batch": 128,
+  "lr": 0.01,
+  "bottleneck": 32,
+  "adapter": 64,
+  "eval_test": true,
+  "best_epoch": 17,
+  "val": {
+    "per_cell_auroc": 0.6532839164567689,
+    "per_cell_auprc": 0.35199166073813076,
+    "per_peak_auroc": 0.6679622800478188,
+    "per_peak_auprc": 0.33115760114862625
+  },
+  "test": {
+    "per_cell_auroc": 0.6683439979080218,
+    "per_cell_auprc": 0.34175056536259174,
+    "per_peak_auroc": 0.6732414826838148,
+    "per_peak_auprc": 0.31658154163708846
+  }
+}
