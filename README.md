@@ -146,6 +146,7 @@ Run from the repository root with the environment named in each row.
 | `scripts/15_extra_analysis.py` | head | Depth floor, bootstrap intervals, peak-frequency and cell-type breakdowns, Figures 3 and 4 |
 | `scripts/16_pbmc_summary.py` | head | PBMC validation and test summaries, plus Buenrostro restricted to peaks accessible in at least 5% of cells |
 | `scripts/17_export_small.py` | head | Exports the pooled features actually used by the head (`final_mean`, seven-bin `final`) as a small float16 file |
+| `scripts/18_pbmc_fold_eval.py` | head | Joint region-and-donor control: splits PBMC test peaks by Borzoi fold (no liftover, PBMC is hg38) and reports gain above floor in each group |
 | `scripts/run_v1.sh` | head | Loops the v1 layer sweep over three seeds, skipping finished runs |
 | [confirm: Jeanne's shared-error analysis script] | head | Rank agreement with scBasset, accessibility-matched overlap baselines, cell-type enrichment, unexposed-donor subgroup |
 
