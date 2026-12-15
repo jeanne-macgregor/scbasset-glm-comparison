@@ -185,6 +185,20 @@ np.save(f"{args.out_dir}/cell_embeddings.npy", model.final.weight.detach().cpu()
 # Validation predictions (peaks x cells, same row order as val_ids) for error analysis
 np.save(f"{args.out_dir}/val_pred.npy", predict(va).cpu().numpy().astype(np.float16))
 np.save(f"{args.out_dir}/val_ids.npy", va)
+# Validation predictions (peaks x cells, same row order as val_ids) for error analysis
+np.save(f"{args.out_dir}/val_pred.npy",
+        predict(va).cpu().numpy())
+np.save(f"{args.out_dir}/val_ids.npy", va)
+
+# Test predictions
+if args.eval_test:
+    np.save(f"{args.out_dir}/test_pred.npy",
+            predict(te).cpu().numpy())
+    np.save(f"{args.out_dir}/test_ids.npy", te)
+
+# Cell ordering
+np.save(f"{args.out_dir}/cell_ids.npy",
+        ad.obs_names.to_numpy(dtype=str))
 
 def evaluate(ids):
     # Exact per-cell and per-peak metrics, skipping rows/columns with one class only

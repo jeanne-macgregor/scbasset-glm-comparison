@@ -116,7 +116,7 @@ def evaluate(split):
         if 0 < y[i].sum() < n_cells
     ]
 
-    # Same metrics as Sumin's 07_train_head.py
+    # Same metrics as 07_train_head.py
     print("Computing exact AUROC and AUPRC...", flush=True)
 
     return dict(

@@ -234,3 +234,4 @@ external/
 *.fai
 *.pt
 *.npy
+*.pickle

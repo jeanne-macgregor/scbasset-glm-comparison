@@ -148,7 +148,8 @@ Run from the repository root with the environment named in each row.
 | `scripts/17_export_small.py` | head | Exports the pooled features actually used by the head (`final_mean`, seven-bin `final`) as a small float16 file |
 | `scripts/18_pbmc_fold_eval.py` | head | Joint region-and-donor control: splits PBMC test peaks by Borzoi fold (no liftover, PBMC is hg38) and reports gain above floor in each group |
 | `scripts/run_v1.sh` | head | Loops the v1 layer sweep over three seeds, skipping finished runs |
-| [confirm: Jeanne's shared-error analysis script] | head | Rank agreement with scBasset, accessibility-matched overlap baselines, cell-type enrichment, unexposed-donor subgroup |
+| `scripts/shared_error/run.sh` | head | Shared-error analysis: rank agreement, accessibility-matched overlap, cell-type enrichment and donor exposure. See [shared-error README](scripts/shared_error/README.md) |
+
 
 ### Key parameters
 
