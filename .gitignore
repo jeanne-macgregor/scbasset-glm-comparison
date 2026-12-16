@@ -235,3 +235,4 @@ external/
 *.pt
 *.npy
 *.pickle
+submission_in/
