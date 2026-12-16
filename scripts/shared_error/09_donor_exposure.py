@@ -34,9 +34,7 @@ groups = {
     "Other monocytes": unseen[unseen["label"] == "mono"]
 }
 
-# ==========================================
-# 1. DONOR EXPOSURE ANALYSIS
-# ==========================================
+# Donor exposure analysis
 
 results = []
 
@@ -80,9 +78,7 @@ summary.to_csv(
     index=False
 )
 
-# ==========================================
-# 2. FIGURES
-# ==========================================
+# Figures
 
 plot_df = summary[
     summary["group"] != "All cells"

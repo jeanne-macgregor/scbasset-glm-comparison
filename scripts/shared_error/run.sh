@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run from any directory. By default, reuse saved test metric CSVs.
+# Run whole error analysis on pre and post-trained ntv3 and scbasset
 set -euo pipefail
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$script_dir/../.."

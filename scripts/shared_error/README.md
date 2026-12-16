@@ -9,71 +9,41 @@ three seeds per model.
 Run from the repository root using the `head` Conda environment
 (see the [main README](../../README.md)).
 
-The analysis uses independently trained NTv3 heads with the same
-architecture, hyperparameters and chromosome split as the main experiments,
-using compact seven-bin embeddings.
+The analysis uses the same trained models as the main experiments:
+
+- `results/final_pre_seed{0,1,2}/`
+- `results/final_post_seed{0,1,2}/`
+- `results/scbasset_chrom_seed{0,1,42}/`
+
+Each run requires saved predictions, peak indices and `metrics.json`.
 
 ## Reproduction
 
-### 1. Train the NTv3 heads (if checkpoints are unavailable)
+If predictions are unavailable, generate them from the trained checkpoints
+using `scripts/12_save_preds.py` for NTv3 and `scripts/11_eval_scbasset.py`
+for scBasset, following the main README.
 
-Requires `ntv3_pre_small.h5` and `ntv3_post_small.h5` in `data/processed/`,
-containing the seven-bin embeddings exported from the original feature files.
-
-```bash
-for model in pre post; do
-    for seed in 0 1 2; do
-        python scripts/07_train_head.py \
-            --emb data/processed/ntv3_${model}_small.h5 \
-            --feature final_bins7 \
-            --pool bins7 \
-            --split_file data/processed/splits_chrom.h5 \
-            --out_dir results/error_${model}_seed${seed} \
-            --seed $seed \
-            --adapter 64 \
-            --bottleneck 32 \
-            --lr 0.01 \
-            --batch 128 \
-            --patience 20
-    done
-done
-```
-
-### 2. Generate test predictions (if unavailable)
+Compute AUROC from saved predictions and generate all analysis tables
+and figures:
 
 ```bash
-for model in pre post; do
-    for seed in 0 1 2; do
-        python scripts/shared_error/01_save_test_predictions.py \
-            --run_dir "results/error_${model}_seed${seed}" || exit 1
-    done
-done
-```
-
-scBasset predictions are loaded from the existing
-`results/scbasset_chrom_seed{0,1,42}/` runs.
-
-### 3. Run the analysis
-
-Compute AUROC from the saved predictions and generate all tables and figures:
-
-```bash
+conda activate head
 bash scripts/shared_error/run.sh --split test --compute-metrics
 ```
 
-If the per-peak and per-cell metrics already exist:
+To regenerate analyses from existing metric CSVs:
 
 ```bash
 bash scripts/shared_error/run.sh --split test
 ```
 
-Use `--split val` for validation on chromosome 16.
+Use `--split val` for chromosome 16 instead of the test chromosomes
+(8 and 9), provided validation predictions are available.
 
 ## Scripts
 
 | Script | Purpose |
 | --- | --- |
-| `01_save_test_predictions.py` | Test prediction generation and validation checks |
 | `02_compute_metrics.py` | Per-peak and per-cell AUROC across seeds |
 | `03_peak_characterization.py` | Peak difficulty and accessibility |
 | `04_cell_characterization.py` | Cell difficulty and metadata |
@@ -90,13 +60,13 @@ Use `--split val` for validation on chromosome 16.
 - **Accessibility:** fraction of positive labels across cells (per peak)
   or evaluated peaks (per cell).
 - **Rank agreement:** Spearman correlations, partial correlations
-  controlling for ranked accessibility, and correlations within
-  accessibility quintiles.
+  controlling for accessibility, and correlations within accessibility
+  quintiles.
 - **Hardest-set overlap:** intersection size divided by the size of one
   hardest set. Accessibility-matched baselines preserve each model's
   hardest-set counts within accessibility quintiles. Analytical expectations
-  and 1,000 Monte Carlo draws (seed 42) are used, with thresholds from
-  5% to 20%.
+  and 1,000 Monte Carlo draws (seed 42) are used. Threshold sensitivity
+  is assessed from 5% to 20%.
 - **Cell-type enrichment:** observed-to-expected counts of shared hardest
   cells, adjusted for accessibility and donor group.
 - **Donor exposure:** comparison of donor groups exposed during NTv3

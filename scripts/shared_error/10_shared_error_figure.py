@@ -9,9 +9,7 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import Patch
 
 
-# --------------------------------------------------
 # Configuration
-# --------------------------------------------------
 
 OUT_DIR = Path(os.environ.get("ANALYSIS_DIR", "results/error_analysis_test"))
 
@@ -32,9 +30,7 @@ plt.rcParams.update({
 })
 
 
-# --------------------------------------------------
 # Compute rank agreement and hardest-set overlap
-# --------------------------------------------------
 
 comparisons = {
     "pre": ["pre_mean", "scbasset_mean"],
@@ -71,9 +67,7 @@ for level, level_key in [("Peaks", "peak"), ("Cells", "cell")]:
         for name, comparison in comparison_names.items()
     }
 
-# --------------------------------------------------
 # Figure
-# --------------------------------------------------
 
 fig, (ax1, ax2) = plt.subplots(
     1, 2,
@@ -84,9 +78,7 @@ fig, (ax1, ax2) = plt.subplots(
 levels = ["Peaks", "Cells"]
 x = np.arange(len(levels))
 
-# --------------------------------------------------
 # Rank agreement
-# --------------------------------------------------
 
 width = 0.30
 
@@ -125,9 +117,7 @@ ax1.set_title(
     pad=12,
 )
 
-# --------------------------------------------------
 # Hardest 10% overlap
-# --------------------------------------------------
 
 width = 0.115
 offsets = [-0.27, 0, 0.27]
@@ -187,19 +177,12 @@ ax2.set_title(
     pad=12,
 )
 
-# --------------------------------------------------
-# Shared styling
-# --------------------------------------------------
-
 for ax in [ax1, ax2]:
     ax.grid(axis="y", alpha=0.15)
     ax.set_axisbelow(True)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
 
-# --------------------------------------------------
-# Single shared legend
-# --------------------------------------------------
 
 handles = [
     Patch(
@@ -234,9 +217,7 @@ fig.legend(
 
 fig.tight_layout(rect=[0, 0.14, 1, 1])
 
-# --------------------------------------------------
 # Save
-# --------------------------------------------------
 
 path = OUT_DIR / "shared_error_analysis.png"
 fig.savefig(path, dpi=300, bbox_inches="tight", facecolor="white")

@@ -12,9 +12,7 @@ import h5py
 from sklearn.metrics import roc_auc_score
 
 
-# ==========================================
-# 1. Configuration
-# ==========================================
+# Configuration
 
 parser = argparse.ArgumentParser()
 
@@ -23,6 +21,8 @@ parser.add_argument(
     choices=["val", "test"],
     required=True
 )
+
+parser.add_argument("--out-dir", default=None)
 
 args = parser.parse_args()
 SPLIT = args.split
@@ -36,23 +36,20 @@ SEEDS = {
 }
 
 OUT_DIR = Path(
-    f"results/error_analysis_{SPLIT}"
+    args.out_dir or f"results/error_analysis_{SPLIT}"
 )
 
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 
 def get_run_dir(model, seed):
-
     if model == "scbasset":
         return Path(f"results/scbasset_chrom_seed{seed}")
 
-    return Path(f"results/error_{model}_seed{seed}")
+    return Path(f"results/final_{model}_seed{seed}")
 
 
-# ==========================================
-# 2. Load ground truth
-# ==========================================
+# Load ground truth
 
 ad = anndata.read_h5ad(
     "data/raw/buenrostro/buen_ad_sc.h5ad"
@@ -74,9 +71,7 @@ print(f"\nSplit: {SPLIT}")
 print("Ground truth shape:", Y.shape)
 
 
-# ==========================================
-# 3. Identify valid observations
-# ==========================================
+# Identify valid observations
 
 peak_counts = Y.sum(axis=1)
 cell_counts = Y.sum(axis=0)
@@ -95,9 +90,7 @@ print(f"Valid peaks: {valid_peaks.sum()}/{n_peaks}")
 print(f"Valid cells: {valid_cells.sum()}/{n_cells}")
 
 
-# ==========================================
-# 4. Initialize dataframes
-# ==========================================
+# Initialize dataframes
 
 peak_df = pd.DataFrame({
     "peak_id": ad.var_names[split_ids],
@@ -117,9 +110,7 @@ cell_df["n_accessible_peaks_total"] = np.asarray(
 ).ravel()
 
 
-# ==========================================
-# 5. AUROC functions
-# ==========================================
+# AUROC functions
 
 def compute_peak_auroc(Y, pred):
 
@@ -149,24 +140,14 @@ def compute_cell_auroc(Y, pred):
     return scores
 
 
-# ==========================================
-# 6. Retrieve reference metrics
-# ==========================================
+# Retrieve reference metrics
 
-def get_reference_metrics(folder, model):
-
-    if SPLIT == "test" and model != "scbasset":
-
-        with open(folder / "test_metrics.json") as f:
-            return json.load(f)
-
+def get_reference_metrics(folder):
     with open(folder / "metrics.json") as f:
         return json.load(f)[SPLIT]
 
 
-# ==========================================
-# 7. Process all models and seeds
-# ==========================================
+# Process all models and seeds
 
 summary = []
 
@@ -218,9 +199,7 @@ for model in MODELS:
         cell_df[f"{model}_seed{seed}"] = cell_scores
 
         # Verify against reference metrics
-        reference = get_reference_metrics(
-            folder, model
-        )
+        reference = get_reference_metrics(folder)
 
         computed = {
             "per_peak_auroc": np.nanmean(peak_scores),
@@ -264,9 +243,7 @@ for model in MODELS:
         df[f"{model}_std"] = df[cols].std(axis=1)
 
 
-# ==========================================
-# 8. Compute performance gains
-# ==========================================
+# Compute performance gains
 
 for df in [peak_df, cell_df]:
 
@@ -286,9 +263,7 @@ for df in [peak_df, cell_df]:
 peak_df["delta_auroc"] = peak_df["posttraining_gain"]
 
 
-# ==========================================
-# 9. Save results
-# ==========================================
+# Save results
 
 peak_df.to_csv(
     OUT_DIR / "per_peak_metrics.csv",
@@ -308,9 +283,7 @@ summary_df.to_csv(
 )
 
 
-# ==========================================
-# 10. Print summary
-# ==========================================
+# Print summary
 
 mean_cols = [
     "scbasset_mean",
